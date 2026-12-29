@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["crates/dsh-ui-client", "crates/dsh-tui", "crates/dsh-gtk4"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.82"
+
+[workspace.dependencies]
+dsh-ui-client = { path = "crates/dsh-ui-client" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

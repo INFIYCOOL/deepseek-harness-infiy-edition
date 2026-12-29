@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write native-ui/README.md
+/native-frontends:
+  en: dbfafcec5e37fe57
+  zh: 290d2e85a3e50204
+/native-frontends/how-a-frontend-talks-to-the-harness:
+  en: 541b3d63f4e216f8
+  zh: dfc75398f580f513
+/native-frontends/build-and-run:
+  en: 1d3bd2a1bb23dace
+  zh: 024c7f25331cfc23
+/native-frontends/controls:
+  en: ef116cbcb1eccf48
+  zh: 88364e07eef7a5e4
+/native-frontends/answers-this-layer-does-not-implement-yet:
+  en: d704aee5c6fba611
+  zh: ac65d637dd1dc3b1
+/native-frontends/tests:
+  en: 6ef2782995ead0c0
+  zh: d21ba8744372c541
