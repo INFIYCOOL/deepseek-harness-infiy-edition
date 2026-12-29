@@ -73,7 +73,9 @@ pnpm dsh web
 
 请先阅读[开发指南](docs/development.zh.md)与[架构文档](docs/architecture.zh.md)。
 
-`pnpm run dev:web` 会在一个终端里完成构建、启动，并在源码修改时重建 client bundle；`make help` 列出 Web 与 Desktop 对应的 Make target。完整表格见开发指南的「应用命令」一节。
+`pnpm run dev:web` 会在一个终端里完成构建、启动，并在源码修改时重建 client bundle；`make help` 列出对应的 Make target。完整表格见开发指南的「应用命令」一节。
+
+原生前端位于 [`native-ui/`](native-ui/README.md)：一个 GTK4 窗口和一个 ratatui 终端界面，通过 JSON-RPC 驱动 SDK 运行时。本版本不包含 Electron 应用。
 
 面向 agent：请遵循 [AGENTS.md](AGENTS.md)。
 

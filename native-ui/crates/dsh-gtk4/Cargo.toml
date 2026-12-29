@@ -1,0 +1,16 @@
+[package]
+name = "dsh-gtk4"
+description = "GTK4 native frontend for DeepSeek Harness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "dsh-gtk4"
+path = "src/main.rs"
+
+[dependencies]
+dsh-ui-client = { workspace = true }
+gtk = { version = "0.9", package = "gtk4" }
+serde_json = { workspace = true }

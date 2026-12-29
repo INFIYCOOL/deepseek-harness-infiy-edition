@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29T16:30:00Z",
+  "purpose": "Pinned provenance for the five DeepSeek Harness forks combined on this branch, with each fork's portable delta and the disposition chosen for it.",
+  "base": {
+    "repository": "INFIYCOOL/deepseek-harness-infiy-edition",
+    "commit": "e018ed8b99eca2bef24dcd5299146e4e9ab002c4"
+  },
+  "ancestryRule": "A source whose default branch shares no common ancestor with the base cannot be merged; its delta is ported by path, never by git merge.",
+  "sources": [
+    {
+      "id": "deepseek-harness-plus",
+      "repository": "jasonkneen/deepseek-harness-plus",
+      "defaultBranch": "master",
+      "head": "91474bc4c19d1f125218faf0be4e61cefd0b0ed9",
+      "description": "DeepSeek Harness: Everything is a Plugin.",
+      "pushedAt": "2026-09-16T11:48:42Z",
+      "sizeKb": 192655,
+      "role": "Full DSH fork: extra LLM providers and local agent engines",
+      "ancestry": {
+        "status": "diverged",
+        "aheadBy": 14,
+        "behindBy": 15468,
+        "detail": "base commit present in source history"
+      },
+      "packageCount": 295,
+      "candidatePackages": [
+        "bundle/multi-provider",
+        "client/ui-settings-plugin-inventory",
+        "client/ui-settings-plugins",
+        "client/ui-settings-unarchive-sessions",
+        "client/ui-workflow-run",
+        "core/agent-tool-presentation",
+        "examples/engine-session-demo",
+        "examples/multi-provider-demo",
+        "experimental/agent-team",
+        "experimental/agent-team-profile",
+        "experimental/agent-team-web-profile",
+        "experimental/client-ui-agent-team",
+        "experimental/ptc-runtime-python",
+        "experimental/tool-agent-team",
+        "fs/tool-present",
+        "hooks/hook-protocol",
+        "hooks/hooks-claude-code",
+        "hooks/hooks-codex",
+        "llm/llm-engine",
+        "preset/agent-presets",
+        "runtime-diagnostics/invariants",
+        "session-query/tool-session-query",
+        "session/session-title-all-prompts-llm",
+        "settings/settings-file",
+        "skill/skill-badge",
+        "subagent/subagent-in-process-driver",
+        "terminal/tool-terminal",
+        "typert/generator/tests/fixtures/remote-model",
+        "typert/generator/tests/fixtures/remote-model/packages/domain",
+        "typert/generator/tests/fixtures/remote-model/packages/remote",
+        "typert/generator/tests/fixtures/type-model",
+        "typert/generator/tests/fixtures/type-model/packages/client",
+        "typert/generator/tests/fixtures/type-model/packages/host",
+        "typert/generator/tests/fixtures/type-model/packages/write",
+        "web/web-search-exa",
+        "web/web-search-perplexity",
+        "webhook/webhook",
+        "webhook/webhook-github",
+        "workflow/tool-ralph",
+        "workflow/tool-workflow",
+        "workflow/workflow",
+        "workflow/workflow-ptc"
+      ],
+      "keep": [
+        "packages/llm/llm-engine \u2014 Claude Code and Codex as selectable engine providers with resume and streamed deltas",
+        "packages/bundle/multi-provider \u2014 Gemini, MiniMax, Kimi and key-based Claude routes as configuration only",
+        "examples/engine-session, examples/multi-provider \u2014 keyless snapshots and live provider suites"
+      ],
+      "drop": [
+        "apps/desktop \u2014 Electron shell (replaced by the native GTK4 frontend)"
+      ],
+      "disposition": "port"
+    },
+    {
+      "id": "DSH-Next",
+      "repository": "xue-ding-e/DSH-Next",
+      "defaultBranch": "main",
+      "head": "2a3991cddae2b4e4ef311d7f148b50346dc55c84",
+      "description": "Independent community maintenance of DeepSeek Harness (DSH); not affiliated with or endorsed by DeepSeek. Full upstream history is retained on upstream-main.",
+      "pushedAt": "2026-12-26T21:49:39Z",
+      "sizeKb": 466224,
+      "role": "Independent community maintenance with weekly upstream integration",
+      "ancestry": {
+        "status": "no-common-ancestor",
+        "aheadBy": null,
+        "behindBy": null,
+        "detail": "No common ancestor between e018ed8b99eca2bef24dcd5299146e4e9ab002c4 and main."
+      },
+      "packageCount": 460,
+      "candidatePackages": [
+        "api/session-mailbox-controller",
+        "client/commands",
+        "client/input-trigger",
+        "client/ui-session-mailbox",
+        "interaction/session-mailbox",
+        "preset/agent-preset/skills/dsh-doc/templates/decoration",
+        "preset/agent-preset/skills/dsh-doc/templates/mcp",
+        "session-search/session-search",
+        "session-search/session-search-sqlite",
+        "typert/api-extractor",
+        "typert/generator/tests/fixtures/remote-model",
+        "typert/generator/tests/fixtures/remote-model/packages/domain",
+        "typert/generator/tests/fixtures/remote-model/packages/remote",
+        "typert/generator/tests/fixtures/type-model",
+        "typert/generator/tests/fixtures/type-model/packages/client",
+        "typert/generator/tests/fixtures/type-model/packages/host",
+        "typert/generator/tests/fixtures/type-model/packages/write",
+        "util/text-detection",
+        "util/text-secrets"
+      ],
+      "keep": [
+        "interaction/session-mailbox, api/session-mailbox-controller, client/ui-session-mailbox \u2014 Session mailbox surface",
+        "session-search/session-search, session-search/session-search-sqlite \u2014 Session search backend",
+        ".github/workflows/next-upstream-sync.yml \u2014 three-way weekly upstream integration workflow"
+      ],
+      "drop": [
+        "Windows installer and desktop shell release pipeline \u2014 replaced by the native frontends"
+      ],
+      "disposition": "port"
+    },
+    {
+      "id": "dsh-desktop",
+      "repository": "anywhere-labs/dsh-desktop",
+      "defaultBranch": "master",
+      "head": "1144825985ca9a370ef32bf672308b87327ca8dc",
+      "description": "\u4e3a DeepSeek Harness (DSH) \u63d2\u4ef6\u751f\u6001\u6253\u9020\u7684\u73b0\u4ee3\u5316\u684c\u9762\u7aef\u89e3\u51b3\u65b9\u6848\u3002\u4e07\u7269\u7686\u300c\u63d2\u4ef6\u300d\uff0c\u684c\u9762\u672c\u8eab\u4e5f\u662f\u300c\u63d2\u4ef6\u300d\u3002",
+      "pushedAt": "2026-12-29T10:55:06Z",
+      "sizeKb": 1743943,
+      "role": "Desktop-as-a-plugin distribution with community market and fabric submodules",
+      "ancestry": {
+        "status": "base commit absent from source history",
+        "aheadBy": null,
+        "behindBy": null,
+        "detail": "Not Found"
+      },
+      "packageCount": 0,
+      "candidatePackages": [],
+      "keep": [
+        "docs and dsh-community-market \u2014 plugin market packaging reference",
+        "architecture branches \u2014 window security policy, profile transition ownership, client layout ownership"
+      ],
+      "drop": [
+        "Electron/Tauri shell, installers and update feeds \u2014 native GTK4 replaces the window layer"
+      ],
+      "disposition": "reference-only"
+    },
+    {
+      "id": "dsh-next",
+      "repository": "fentz26/dsh-next",
+      "defaultBranch": "main",
+      "head": "fbf6c513316df007eddc8c6f85aed3e8203980ed",
+      "description": "Performance-oriented backend/runtime modernization layer for DeepSeek Harness.",
+      "pushedAt": "2026-08-27T03:27:49Z",
+      "sizeKb": 225,
+      "role": "Out-of-tree performance plugins with a Rust napi execution plane",
+      "ancestry": {
+        "status": "base commit absent from source history",
+        "aheadBy": null,
+        "behindBy": null,
+        "detail": "Not Found"
+      },
+      "packageCount": 6,
+      "candidatePackages": [
+        "checkpoint-replay",
+        "descriptor-store",
+        "journal",
+        "native",
+        "paged-history",
+        "persistence-worker"
+      ],
+      "keep": [
+        "packages/journal, packages/paged-history, packages/checkpoint-replay, packages/persistence-worker, packages/descriptor-store",
+        "crates/native-journal \u2014 napi-rs byte journal",
+        "benches \u2014 reproducible benchmark harness"
+      ],
+      "drop": [],
+      "disposition": "import"
+    },
+    {
+      "id": "openbrowserharness",
+      "repository": "clear2x/openbrowserharness",
+      "defaultBranch": "main",
+      "head": "c5fe20b42193ef12b08d3bf48b64357d4020cf97",
+      "description": "Browser-agent extension based on DeepSeek Harness (dsh): a full agent harness running inside Chrome/Edge with humanized CDP automation and a visible cursor",
+      "pushedAt": "2026-12-07T13:02:47Z",
+      "sizeKb": 350453,
+      "role": "Browser-agent extension carrying the harness inside Chrome/Edge",
+      "ancestry": {
+        "status": "base commit absent from source history",
+        "aheadBy": null,
+        "behindBy": null,
+        "detail": "Not Found"
+      },
+      "packageCount": 401,
+      "candidatePackages": [
+        "browser/browser",
+        "browser/tool-browser",
+        "client/ui-settings-plugin-inventory",
+        "client/ui-settings-plugins",
+        "client/ui-workflow-run",
+        "core/agent-tool-presentation",
+        "core/tool-executor-native",
+        "core/tool-executor-ptc",
+        "credentials/deepseek-account",
+        "document/tool-office",
+        "experimental/action-cards",
+        "experimental/client-ui-action-cards",
+        "experimental/client-ui-creation-recommendations",
+        "experimental/client-ui-plugin-recommendations",
+        "experimental/creation-recommendations",
+        "experimental/cua",
+        "experimental/cua-bundle",
+        "experimental/cua-macos",
+        "experimental/cua-mcp",
+        "experimental/cua-windows",
+        "experimental/deepseek-chat-import",
+        "experimental/personalized-recommendations",
+        "experimental/plugin-recommendations",
+        "experimental/ralph-bundle",
+        "experimental/tool-ralph",
+        "fs/fs-opfs",
+        "host/apiproxy",
+        "preset/agent-preset/skills/dsh-doc/templates/decoration",
+        "preset/agent-preset/skills/dsh-doc/templates/mcp",
+        "preset/agent-presets",
+        "runtime-diagnostics/invariants",
+        "session/session-persistence-indexeddb",
+        "session/tool-working-directory",
+        "settings/settings-file",
+        "subagent/subagent-in-process-driver",
+        "typert/generator/tests/fixtures/remote-model",
+        "typert/generator/tests/fixtures/remote-model/packages/domain",
+        "typert/generator/tests/fixtures/remote-model/packages/remote",
+        "typert/generator/tests/fixtures/type-model",
+        "typert/generator/tests/fixtures/type-model/packages/client",
+        "typert/generator/tests/fixtures/type-model/packages/host",
+        "typert/generator/tests/fixtures/type-model/packages/write",
+        "util/text-extract",
+        "workflow/tool-workflow",
+        "workflow/workflow",
+        "workflow/workflow-ptc"
+      ],
+      "keep": [
+        "browser/browser, browser/tool-browser \u2014 humanized CDP automation with a visible cursor",
+        "core/tool-executor-native, core/tool-executor-ptc \u2014 native and programmatic tool executors",
+        "experimental/cua* \u2014 computer-use providers"
+      ],
+      "drop": [
+        "apps/extension \u2014 MV3 browser extension surface (the browser is no longer a product surface)"
+      ],
+      "disposition": "reference-only"
+    }
+  ]
+}

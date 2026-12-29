@@ -54,7 +54,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
 
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
+`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets; the guide's application commands section owns the full table.
+
+Native frontends live in [`native-ui/`](native-ui/README.md): a GTK4 window and a ratatui terminal UI that drive the SDK runtime over JSON-RPC. This edition ships no Electron application.
 
 For agents, follow [AGENTS.md](AGENTS.md).
 
