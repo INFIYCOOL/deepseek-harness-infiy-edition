@@ -1,5 +1,7 @@
 # Native frontends
 
+English | [中文](README.zh.md)
+
 Two native frontends for DeepSeek Harness:
 
 | Crate | Frontend | Toolkit |
