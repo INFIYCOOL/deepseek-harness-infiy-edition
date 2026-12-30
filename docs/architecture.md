@@ -39,11 +39,11 @@ Vendored CLIs, build-only and test-only executables, direct in-process plugin mo
 
 The Python SDK follows the same application architecture. Its runtime wheel packages the normal `dsh` CLI as `deepseek-harness-sdk-runtime-<platform>-<arch>`, and the client launches `dsh --profile sdk` with an explicit Harness home by default. The minimal example selects the shipped `sdk-minimal` profile. Python exposes profile selection and ordered patch files rather than a complete Cordis tree; persistent external plugins are installed through `dsh plugin`. The removed private direct-config carrier has no compatibility bin or fallback parser.
 
-## Desktop application
+## Native frontends
 
-The [Electron desktop application](../apps/desktop/README.md) ships its exact dsh production runtime in signed resources and owns the reserved `$DSH_HOME/profiles/desktop`. Shared helpers initialize profile files, reconcile bundles, and resolve installation and bundle dependencies without replacing pnpm-owned packages. Desktop and npm CLI share product data but keep packages, activation, and lockfiles separate. Desktop’s bundled CLI manages its initialized plugins.
+This edition ships no Electron application. [`native-ui/`](../native-ui/README.md) holds the GTK4 window (`crates/dsh-gtk4`), the ratatui terminal UI (`crates/dsh-tui`), and the shared `dsh-ui-client` crate they both use. Each frontend is a client of the SDK runtime: it spawns `dsh --profile sdk`, speaks newline-delimited JSON-RPC over the child's stdin and stdout, and maps runtime notifications to its own widgets. Neither frontend reads session logs directly, so the runtime owns Session semantics exactly as it does for every other client.
 
-Electron starts the private Desktop Host in Electron Node mode. The Host invokes the shared CLI profile runner and complete Web application. The window immediately loads packaged Web assets and waits for boot injections before activating client plugins in the same document. Web owns RPC and streams; the desktop carrier connects the local page to the authenticated Host. Node IPC carries boot injections, readiness, fatal errors, and shutdown. Desktop listens on an OS-assigned port by default; profile configuration can override it. Shell-owned UI runs plugin transactions through bundled pnpm with normal user and profile configuration.
+The Web bundle serves the browser client and prints its entry URL; it never launches a browser. A local launch therefore needs no desktop environment, and a native frontend needs no served page.
 
 <a id="core-packages"></a>
 ## Core packages

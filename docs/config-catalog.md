@@ -6410,8 +6410,6 @@ export interface WebRuntimeConfig {
 ```ts config-catalog
 /** Plugin config: composed deployment settings plus per-invocation command-line values. */
 export interface Config {
-  /** Permit default-browser handoff after the Loader tree settles; an SSH launch suppresses it. */
-  openBrowser: boolean
   /** Print the URL lines on activation; a non-interactive layer can turn them off. */
   printUrl: boolean
   /**
@@ -6420,7 +6418,7 @@ export interface Config {
    */
   surfaceContext: boolean
   /**
-   * Canonical HTTP(S) root to advertise in the printed and opened URL,
+   * Canonical HTTP(S) root to advertise in the printed URL,
    * `DSH_WEB_URL`, and `webApp.getAdvertisedUrl()`, which supplies the Web GUI
    * URL in agent runtime context, e.g. `https://app.example/ui/`, normalized to end in `/`. Configures no routing
    * or authentication; see [public deployments](../README.md#public-deployments).

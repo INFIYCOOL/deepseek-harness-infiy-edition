@@ -17,17 +17,17 @@ it.each(['main', 'isolated'] as const)('publishes only %s entry URLs and explici
   await isolated.plugin(WebServer, { host: '127.0.0.1', port: 0 }).await()
   ctx.on('webserver/entry-url', function (this: unknown, baseUrl, entries) {
     expect(this).toBeInstanceOf(WebServer)
-    entries.push({ label: 'global', url: `${baseUrl}/global`, open: false })
+    entries.push({ label: 'global', url: `${baseUrl}/global` })
   }, { global: true })
   ctx.on('webserver/entry-url', (baseUrl, entries) => {
-    entries.push({ label: 'main', url: `${baseUrl}/main`, open: false })
+    entries.push({ label: 'main', url: `${baseUrl}/main` })
   })
   isolated.on('webserver/entry-url', (baseUrl, entries) => {
-    entries.push({ label: 'isolated', url: `${baseUrl}/isolated`, open: false })
+    entries.push({ label: 'isolated', url: `${baseUrl}/isolated` })
   })
   const target = selected === 'main' ? ctx : isolated
   const origin = target.webServer.getOrigin()
-  await target.plugin(WebApp, { printUrl: true, openBrowser: false, surfaceContext: false }).await()
+  await target.plugin(WebApp, { printUrl: true, surfaceContext: false }).await()
   expect(log.mock.calls).toEqual([[`global: ${origin}/global`], [`${selected}: ${origin}/${selected}`]])
 })
 

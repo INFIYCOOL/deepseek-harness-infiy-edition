@@ -227,7 +227,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         // module resolution, so only manifest lookup over the image applies.
         await hostCtx.plugin(appBoot.PluginPackages, {})
         cmdline.provideCmdline(hostCtx, {
-          args: [...(options.cmdlineArgs ?? ['--host', '127.0.0.1', '--port', String(port), '--no-open'])],
+          args: [...(options.cmdlineArgs ?? ['--host', '127.0.0.1', '--port', String(port)])],
           exit: (code: number) => { console.warn(`webworker host: tree requested exit(${String(code)})`) },
           ready: {
             onReady: (listener) => {

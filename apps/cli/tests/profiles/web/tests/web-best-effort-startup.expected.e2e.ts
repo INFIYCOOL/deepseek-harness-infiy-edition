@@ -138,7 +138,7 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
       dshBin,
       '--profile', 'web',
       '--patch', fixture.patch,
-      '--no-open',
+
       '--port', '0',
     ], {
       cwd: fixture.root,
@@ -217,7 +217,7 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
         dshBin,
         '--profile', 'web',
         '--patch', fixture.patch,
-        '--no-open',
+
         '--port', '0',
       ], {
         cwd: fixture.root,
@@ -270,7 +270,7 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
       const result = await execa(process.execPath, [
         dshBin,
         '--profile', 'web',
-        '--no-open',
+
         '--port', String(address.port),
       ], {
         cwd: root,
@@ -335,7 +335,7 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
     mkdirSync(home)
     writeFileSync(join(home, '.credentials.yaml'), 'version: 1\nrefs:\n  1key: sk-fixture-value\n', { mode: 0o600 })
     try {
-      const result = await execa(process.execPath, [dshBin, '--profile', 'web', '--no-open', '--port', '0'], {
+      const result = await execa(process.execPath, [dshBin, '--profile', 'web', '--port', '0'], {
         cwd: root,
         env: {
           ...process.env,
@@ -389,7 +389,7 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
         dshBin,
         '--profile', 'web',
         '--patch', fixture.patch,
-        '--no-open',
+
         '--port', '0',
       ], {
         cwd: fixture.root,

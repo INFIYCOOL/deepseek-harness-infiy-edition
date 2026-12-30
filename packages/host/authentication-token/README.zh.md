@@ -35,9 +35,9 @@ kind: "package-reference"
 | `logoutRealm` | 监听协议和端口 | 本监听器的凭据目录名。反向代理更换后端端口时，可以配置固定名称以继续使用原目录。 |
 | `logoutCloseTimeoutMs` | `3000` | 凭据撤销落盘后，等待该登录的 WebSocket 正常关闭的毫秒数，超时后强制关闭。 |
 
-在 WebApp runtime 上配置 `printUrl` 与 `openBrowser`，而非本插件。不发布启动入口时，认证仍然可用。
+在 WebApp runtime 上配置 `printUrl`，而非本插件。不发布启动入口时，认证仍然可用。
 
-携带启动 Token query 的根路径请求由原 Token 交换处理：成功的 `GET /` 返回303、写入 Cookie，并重定向到 `./`；无效凭据返回401。其他路径的请求交给其路由 owner。WebApp 就绪后收集入口时，本插件向传入的基地址追加进程 Token，同时保留 authority、路径与其他 query 字段。贡献的入口允许自动打开。Token 不读取 WebApp 服务，也不拥有打印、就绪判断或原生浏览器打开器。
+携带启动 Token query 的根路径请求由原 Token 交换处理：成功的 `GET /` 返回303、写入 Cookie，并重定向到 `./`；无效凭据返回401。其他路径的请求交给其路由 owner。WebApp 就绪后收集入口时，本插件向传入的基地址追加进程 Token，同时保留 authority、路径与其他 query 字段。Token 不读取 WebApp 服务，也不拥有打印或就绪判断。
 
 浏览器会把同一 hostname 的 Cookie 发给每个 port，因此该 hostname 下所有已登录 authority 的 Cookie 会出现在同一个 `Cookie` 请求头中。成功的根路径交换因此还会让请求携带的其他 authority 的 Cookie 过期，只保留声明的签发时间最新的 16 个。它只选取符合生成格式的名称，并在不验证签名的情况下读取签发时间，因为其他 Harness home 使用不同的密钥签名。`/connect` 交换不让任何 Cookie 过期。
 

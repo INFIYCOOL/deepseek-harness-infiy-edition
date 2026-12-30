@@ -419,7 +419,7 @@ export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOw
   const launch = resolveExampleLaunch({
     srcBin: dshBinScript,
     // `--port 0` lets the app pick; its own startup line carries the real origin.
-    configArgs: ['--profile', 'web', '--port', '0', '--no-open'],
+    configArgs: ['--profile', 'web', '--port', '0'],
     tsconfigPath,
     sourceImport: 'tsx/esm',
     env: {

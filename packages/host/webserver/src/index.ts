@@ -24,14 +24,12 @@ import type { IndexInjection } from './types.ts'
 export { renderIndexInjections } from './injections.ts'
 export type { IndexInjection, IndexInjectionPlacement } from './types.ts'
 
-/** One application entry URL contributed for startup printing or browser handoff. */
+/** One application entry URL contributed for startup printing. */
 export interface WebEntryUrl {
   /** Output prefix, such as `dsh web`. */
   readonly label: string
   /** Complete entry URL, including any credentials required by its provider. */
   readonly url: string
-  /** Whether this entry is eligible for the application's automatic browser handoff. */
-  readonly open: boolean
 }
 
 declare module '@deepseek-ai/cordis' {

@@ -187,7 +187,7 @@ export async function contextFixture(test: TestContext) {
       // Desktop composes the Web template's bundles; the CLI reserves the `desktop` name for the Electron Host. The
       // rows that switch on that name and reach the model read DSH_PRIMARY_RUNTIME, which both sides leave empty.
       const child = execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', 'web',
-        '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open'], {
+        '--patch', patch, '--host', '127.0.0.1', '--port', '0'], {
         cwd, env: { ...env, DSH_HOME: join(cwd, 'home') }, extendEnv: false,
         ipc: true, stdin: 'ignore', reject: false, cancelSignal: test.signal, forceKillAfterDelay: 10_000,
       })

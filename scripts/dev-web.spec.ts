@@ -108,8 +108,8 @@ describe('parseDevWebArguments', () => {
   })
 
   it('separates its own flags from the arguments forwarded to dsh web', () => {
-    expect(parseDevWebArguments(['--skip-build', '--poll', '--no-open', '--port', '8080'])).toEqual({
-      skipBuild: true, serve: true, pollInterval: 500, appArgs: ['--no-open', '--port', '8080'], isolate: [],
+    expect(parseDevWebArguments(['--skip-build', '--poll', '--public-url', 'https://web.example/', '--port', '8080'])).toEqual({
+      skipBuild: true, serve: true, pollInterval: 500, appArgs: ['--public-url', 'https://web.example/', '--port', '8080'], isolate: [],
     })
   })
 
@@ -118,17 +118,17 @@ describe('parseDevWebArguments', () => {
   })
 
   it('ignores the separator pnpm run forwards verbatim', () => {
-    expect(parseDevWebArguments(['--', '--no-open']).appArgs).toEqual(['--no-open'])
+    expect(parseDevWebArguments(['--', '--port', '8080']).appArgs).toEqual(['--port', '8080'])
     expect(parseDevWebArguments(['--no-serve', '--'])).toMatchObject({ serve: false, appArgs: [] })
   })
 
   it('rejects dsh web arguments when no server is started', () => {
-    expect(() => parseDevWebArguments(['--no-serve', '--no-open'])).toThrow('--no-serve leaves no dsh web process for --no-open')
+    expect(() => parseDevWebArguments(['--no-serve', '--port', '8080'])).toThrow('--no-serve leaves no dsh web process for --port')
   })
 
   it('collects --isolate requests in order with the script mode as default', () => {
-    expect(parseDevWebArguments(['--isolate', 'ui-schedule', '--no-open', '--isolate=panel:style', '--isolate', 'tools:scriptandstyle', '--isolate=menu:script'])).toMatchObject({
-      appArgs: ['--no-open'],
+    expect(parseDevWebArguments(['--isolate', 'ui-schedule', '--port', '8080', '--isolate=panel:style', '--isolate', 'tools:scriptandstyle', '--isolate=menu:script'])).toMatchObject({
+      appArgs: ['--port', '8080'],
       isolate: [{ entryId: 'ui-schedule', mode: 'script' }, { entryId: 'panel', mode: 'style' }, { entryId: 'tools', mode: 'scriptandstyle' }, { entryId: 'menu', mode: 'script' }],
     })
   })
@@ -146,7 +146,7 @@ describe('parseDevWebArguments', () => {
   it('rejects an entry isolated twice and isolation without a server', () => {
     expect(() => parseDevWebArguments(['--isolate=ui-schedule', '--isolate=ui-schedule:script']))
       .toThrow('--isolate names entry "ui-schedule" more than once')
-    expect(() => parseDevWebArguments(['--isolate', '--no-open'])).toThrow('needs a Loader entry id')
+    expect(() => parseDevWebArguments(['--isolate', '--port', '8080'])).toThrow('needs a Loader entry id')
     expect(() => parseDevWebArguments(['--no-serve', '--isolate=ui-schedule'])).toThrow('--no-serve leaves no dsh web process for --isolate')
   })
 })

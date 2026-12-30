@@ -51,7 +51,6 @@ export async function launchRemoteConnectionFixture(secure: boolean, ticketLifet
       '- id: web-runtime',
       '  inject: [webStartup, webServer]',
       '  config:',
-      '    openBrowser: false',
       "    publicUrl: !!js ctx.webServer.getOrigin().replace('127.0.0.1', 'qr-login.test')",
       '- id: workspace-controller',
       '  config:',
@@ -88,7 +87,7 @@ export async function launchRemoteConnectionFixture(secure: boolean, ticketLifet
       bin, 'web',
       '--patch', join(REPO_ROOT, 'apps/web/tests/pin-browse-picker.overlay.yml'),
       '--patch', overlay,
-      '--no-open', '--host', '127.0.0.1', '--port', '0',
+      '--host', '127.0.0.1', '--port', '0',
       '--trusted-host', 'qr-login.test',
       ...tls === undefined ? [] : ['--tls-cert', tls.certFile, '--tls-key', tls.keyFile],
     ], { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] })

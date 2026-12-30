@@ -5,7 +5,6 @@
       name: '@deepseek-ai/dsh-web-app'
       inject: [webServer]
       config:
-        openBrowser: false
         printUrl: false
         surfaceContext: false
         publicUrl: !!js ctx.webServer.getOrigin().replace('127.0.0.1', 'untrusted-remote.test')

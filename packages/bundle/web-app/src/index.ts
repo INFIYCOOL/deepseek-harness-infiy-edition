@@ -1,11 +1,10 @@
 /**
- * Mounts the Web frontend and announces its entry URL. A configured publicUrl replaces the bind address in
+ * Mounts the Web frontend and prints its entry URLs. A configured publicUrl replaces the bind address in
  * announcements. Warn on non-loopback HTTP exposure.
  * @see [Listening, trust, and public deployments](../README.md#listening-trust-and-public-deployments)
  * @module @deepseek-ai/dsh-web-app
  */
 
-import { spawn, type ChildProcess } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
@@ -14,8 +13,6 @@ import { auditStartupEntries } from '@deepseek-ai/dsh-app-boot'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import * as FrontendStatic from '@deepseek-ai/dsh-host-frontend-static'
 import { bindUrlHost, isLoopbackHost, type WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
-import { launchedThroughSsh, launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-shell-env'
 import { parsePublicUrl } from './public-url.ts'
@@ -46,8 +43,6 @@ export const inject = ['webServer']
 
 /** Plugin config: composed deployment settings plus per-invocation command-line values. */
 export interface Config {
-  /** Permit default-browser handoff after the Loader tree settles; an SSH launch suppresses it. */
-  openBrowser: boolean
   /** Print the URL lines on activation; a non-interactive layer can turn them off. */
   printUrl: boolean
   /**
@@ -56,7 +51,7 @@ export interface Config {
    */
   surfaceContext: boolean
   /**
-   * Canonical HTTP(S) root to advertise in the printed and opened URL,
+   * Canonical HTTP(S) root to advertise in the printed URL,
    * `DSH_WEB_URL`, and `webApp.getAdvertisedUrl()`, which supplies the Web GUI
    * URL in agent runtime context, e.g. `https://app.example/ui/`, normalized to end in `/`. Configures no routing
    * or authentication; see [public deployments](../README.md#public-deployments).
@@ -66,7 +61,6 @@ export interface Config {
 }
 
 export const Config: z<Config> = z.object({
-  openBrowser: z.boolean().default(true),
   printUrl: z.boolean().default(true),
   surfaceContext: z.boolean().default(true),
   publicUrl: z.transform(z.string(), value => parsePublicUrl(value).href),
@@ -74,37 +68,6 @@ export const Config: z<Config> = z.object({
 
 /** Environment variable naming the advertised URL of this Web GUI. */
 const DSH_WEB_URL = 'DSH_WEB_URL' as const
-
-const BROWSER_OPENER_MODULE = import.meta.resolve('open')
-
-const BROWSER_OPENER_PROGRAM = `
-try {
-  const { default: open } = await import(${JSON.stringify(BROWSER_OPENER_MODULE)})
-  const launcher = await open(process.argv[1])
-  if (process.platform === 'win32') {
-    // open resolves at PowerShell spawn; keep it referenced until that launcher hands the URL to Windows.
-    const code = launcher.exitCode ?? await new Promise((resolve, reject) => {
-      function onError(error) {
-        launcher.off('close', onClose)
-        reject(error)
-      }
-      function onClose(code) {
-        launcher.off('error', onError)
-        resolve(code)
-      }
-      launcher.ref()
-      launcher.once('error', onError)
-      launcher.once('close', onClose)
-    })
-    if (code !== 0) throw new Error('browser operating-system launcher exited with code ' + String(code))
-  }
-  process.exitCode = 0
-} catch (error) {
-  // The parent turns this exit into the manual-URL warning.
-  console.error(error)
-  process.exitCode = 1
-}
-`
 
 /**
  * Dist location is workspace knowledge of this bundle: anchored on the
@@ -123,66 +86,12 @@ function resolveDistIndex(): string {
   }
 }
 
-/** Start the maintained platform opener without forwarding Harness credentials. */
-function spawnBrowserLauncher(url: string): ChildProcess {
-  return spawn(process.execPath, [
-    '--input-type=module',
-    '--eval', BROWSER_OPENER_PROGRAM,
-    '--', url,
-  ], {
-    env: scrubbedParentEnv(),
-    stdio: ['ignore', 'inherit', 'pipe'],
-  })
-}
-
-/** Hand one URL to the operating system's default browser. */
-async function openBrowser(url: string, signal?: AbortSignal): Promise<void> {
-  signal?.throwIfAborted()
-  const launcher = spawnBrowserLauncher(url)
-  let launcherStderr = ''
-  launcher.stderr?.setEncoding('utf8')
-  launcher.stderr?.on('data', (chunk: string) => { launcherStderr += chunk })
-  await new Promise<void>((resolve, reject) => {
-    const abort = (): void => { launcher.kill() }
-    function onError(error: Error): void {
-      launcher.off('close', onClose)
-      signal?.removeEventListener('abort', abort)
-      reject(error)
-    }
-    function onClose(code: number | null): void {
-      launcher.off('error', onError)
-      signal?.removeEventListener('abort', abort)
-      if (signal?.aborted) {
-        reject(signal.reason instanceof Error ? signal.reason : new Error('Browser handoff cancelled', { cause: signal.reason }))
-        return
-      }
-      if (code !== 0) {
-        const firstLine = launcherStderr.trim().split(/\r?\n/u)[0]
-        const reason = firstLine === undefined || firstLine === ''
-          ? `browser launcher exited with code ${String(code)}`
-          : firstLine.replace(/^(?:[A-Za-z]*Error):\s*/u, '')
-        reject(new Error(reason))
-        return
-      }
-      if (launcherStderr !== '') process.stderr.write(launcherStderr)
-      resolve()
-    }
-    launcher.once('error', onError)
-    launcher.once('close', onClose)
-    signal?.addEventListener('abort', abort, { once: true })
-    if (signal?.aborted) abort()
-  })
-}
-
-/** Test hooks for the built dist and native browser handoff; production never mutates them. */
-export const internals: {
-  resolveDistIndex: () => string
-  openBrowser: (url: string, signal?: AbortSignal) => Promise<void>
-} = { resolveDistIndex, openBrowser }
+/** Test hook for the built dist; production never mutates it. */
+export const internals: { resolveDistIndex: () => string } = { resolveDistIndex }
 
 /**
- * Mount the Web runtime: dist serving, the bash runtime variable, entry URL
- * publication, and the default-browser handoff.
+ * Mount the Web runtime: dist serving, the bash runtime variable, and entry
+ * URL printing.
  * @param ctx - plugin context carrying the webServer service.
  * @param config - validated {@link Config}.
  */
@@ -200,9 +109,6 @@ export function apply(ctx: Context, config: Config): void {
   if (ctx.webServer.protocol === 'http:' && !isLoopbackHost(boundHost)) {
     console.warn(`dsh web: listening on ${boundHost} over plain HTTP; restrict this port to a trusted proxy or network`)
   }
-  // The bind URL belongs to this host. Under SSH, the operator reaches it
-  // through a local forwarding address that this process cannot derive.
-  const handoffBrowser = config.openBrowser && !launchedThroughSsh(launchEnvironmentOf(ctx))
   /** The advertised root: the canonical `publicUrl`, or the listener's own origin. */
   const appRootUrl = (): string => publicUrl ?? ctx.webServer.getOrigin()
   ctx.provide('webApp', { getAdvertisedUrl: appRootUrl } satisfies WebApp)
@@ -218,36 +124,20 @@ export function apply(ctx: Context, config: Config): void {
       })
     })
   }
-  if (config.printUrl || handoffBrowser) {
-    const lifetime = new AbortController()
-    let opening: Promise<void> | undefined
-    ctx.effect(() => async () => {
-      lifetime.abort()
-      await opening
-    }, 'web-app: startup handoff')
+  if (config.printUrl) {
+    let disposed = false
+    ctx.effect(() => () => { disposed = true }, 'web-app: startup announcement')
     const announceReady = (): void => {
-      if (lifetime.signal.aborted || ctx.get('webServer') === undefined || ANNOUNCED_ROOTS.has(ctx[Context.root])) return
+      if (disposed || ctx.get('webServer') === undefined || ANNOUNCED_ROOTS.has(ctx[Context.root])) return
       const entries: WebEntryUrl[] = []
       ctx.emit(ctx.webServer, 'webserver/entry-url', appRootUrl(), entries)
       ANNOUNCED_ROOTS.add(ctx[Context.root])
-      if (config.printUrl) {
-        for (const entry of entries) console.log(`${entry.label}: ${entry.url}`)
-      }
-      const entry = entries.find(entry => entry.open)
-      if (handoffBrowser && entry !== undefined) {
-        console.log('dsh web: opening the default browser; pass --no-open to disable')
-        opening = internals.openBrowser(entry.url, lifetime.signal).catch((error: unknown) => {
-          if (lifetime.signal.aborted) return
-          const reason = (error instanceof Error ? error.message : String(error)).replaceAll(entry.url, '[login URL]')
-          console.error(`web-app: could not open the default browser because ${reason}; use the dsh web URL printed at startup`)
-        })
-      }
+      for (const entry of entries) console.log(`${entry.label}: ${entry.url}`)
     }
     const settled = ctx.get('loader')?.await()
     if (settled === undefined) announceReady()
     else {
       void settled.then(async () => {
-        if (lifetime.signal.aborted) return
         await auditStartupEntries(ctx[Context.root], 'dsh web', () => {})
         announceReady()
       }).catch(() => {

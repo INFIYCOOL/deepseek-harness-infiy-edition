@@ -26,7 +26,7 @@ class RestartableServer {
       join(REPO_ROOT, 'apps/cli/lib/bin.js'), '--profile', 'web',
       '--patch', fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
       '--patch', fileURLToPath(new URL('./fixtures/restart-startup.overlay.yml', import.meta.url)),
-      '--no-open', '--port', String(port),
+      '--port', String(port),
     ], {
       cwd: this.world,
       env: {

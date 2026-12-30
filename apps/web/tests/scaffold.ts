@@ -685,7 +685,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     // WebApp's event without printing credentials; Playwright owns browser opening.
     // Preserve the composed surface-context choice because a patch replaces
     // the row's complete config.
-    { id: 'web-runtime', config: { surfaceContext, openBrowser: false, printUrl: false } },
+    { id: 'web-runtime', config: { surfaceContext, printUrl: false } },
     {
       id: 'connection',
       config: {

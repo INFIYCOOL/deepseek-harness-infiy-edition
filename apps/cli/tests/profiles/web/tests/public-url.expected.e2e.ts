@@ -46,7 +46,7 @@ function spawnWeb(root: string, patch: string, interrupt: string, flags: string[
     dshBin,
     '--profile', 'web',
     '--patch', patch,
-    '--no-open',
+
     '--port', '0',
     ...flags,
   ], {

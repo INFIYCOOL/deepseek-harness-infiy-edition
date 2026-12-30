@@ -63,12 +63,12 @@ describe('runProfile with an application-owned profile', () => {
     })
     if (stage === 'composition') vi.mocked(createRuntimeResolution).mockRejectedValueOnce(failure)
     const profile: Profile = { skippedBundles: [],
-      name: 'desktop', dir: home, patchPath: join(home, 'cordis.patch.yml'),
+      name: 'web', dir: home, patchPath: join(home, 'cordis.patch.yml'),
       patches: [], layers: [],
     }
     try {
       const application = runProfile({
-        environment: createLaunchEnvironmentSnapshot([]), profile: 'desktop', patchFiles: [], args: ['--no-open'],
+        environment: createLaunchEnvironmentSnapshot([]), profile: 'web', patchFiles: [], args: [],
         resolvedProfile: { profile, installAnchor: join(home, 'runtime/package.json') },
       })
       if (stage === 'both-cleanups') {
@@ -140,7 +140,7 @@ describe('runProfile with an application-owned profile', () => {
     try {
       const { shutdown } = await runProfile({
         environment, profile: 'desktop', resolvedProfile: runtime,
-        patchFiles: [relative(process.cwd(), overlay)], args: ['--port', '0', '--no-open'],
+        patchFiles: [relative(process.cwd(), overlay)], args: ['--port', '0'],
       })
       expect(installProxyFromEnvironment).toHaveBeenCalledWith(environment, expect.any(Function))
       const resolution = vi.mocked(createRuntimeResolution).mock.settledResults
@@ -153,7 +153,7 @@ describe('runProfile with an application-owned profile', () => {
       expect(requireFromProfile('test-runtime')).toBe('installation')
       expect(requireFromProfile('test-local')).toBe('profile')
       expect(readFileSync(join(home, 'cordis.yml'), 'utf8')).not.toContain('stale')
-      expect(ctx.cmdlineArgs!.get()).toEqual(['--port', '0', '--no-open'])
+      expect(ctx.cmdlineArgs!.get()).toEqual(['--port', '0'])
       const ready = vi.fn()
       ctx.appReady!.onReady(ready)
       expect(ready).toHaveBeenCalledOnce()

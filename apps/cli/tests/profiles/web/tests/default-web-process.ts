@@ -62,7 +62,7 @@ export async function withDefaultWeb(
       mode: 'lib',
       configArgs: [
         '--profile', 'web', ...options.patches?.flatMap(path => ['--patch', path]) ?? [],
-        '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open',
+        '--patch', patch, '--host', '127.0.0.1', '--port', '0',
       ],
       env: {
         NODE_OPTIONS: undefined,

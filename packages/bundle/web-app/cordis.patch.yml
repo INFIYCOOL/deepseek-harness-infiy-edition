@@ -213,7 +213,7 @@
     # Web glue owned by this bundle: resolves the built frontend dist (an
     # assembly fact of dsh-web-app, never user config), mounts the
     # frontend-static fallback owner and registers the bash runtime variable.
-    # Providers contribute entry URLs; this row owns printing and browser handoff.
+    # Providers contribute entry URLs; this row owns printing them.
     # Invocation-only values come from webStartup; the advertised URL is
     # this row's `publicUrl`, otherwise the bind-address URL.
     - id: web-runtime
@@ -222,7 +222,6 @@
       config:
         publicUrl: !!js ctx.webStartup.publicUrl
         surfaceContext: true
-        openBrowser: !!js ctx.webStartup.openBrowser
         printUrl: true
 
     # Model context for an agent that inspects or extends the harness serving

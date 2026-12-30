@@ -39,11 +39,11 @@ Vendored CLI、仅用于构建和测试的可执行文件、进程内直接挂�
 
 Python SDK 遵循相同的应用架构。其运行时 wheel 把普通 `dsh` CLI 打包为 `deepseek-harness-sdk-runtime-<platform>-<arch>`，客户端默认以显式 Harness home 启动 `dsh --profile sdk`。极简示例选择随附的 `sdk-minimal` profile。Python 暴露 profile 选择与有序 patch 文件，而不是完整 Cordis 树；持久外部插件通过 `dsh plugin` 安装。已删除的私有直读配置载体没有兼容 bin 或回退 parser。
 
-## 桌面应用
+## 原生前端
 
-[Electron 桌面应用](../apps/desktop/README.zh.md)在签名资源中携带精确匹配的 dsh 生产运行时，并拥有保留的 `$DSH_HOME/profiles/desktop`。共享 helper 初始化 profile 文件、协调 bundle，并解析安装与 bundle 的依赖而不替换 pnpm 拥有的包。Desktop 与 npm CLI 共享产品数据，但包、启用选择与锁文件保持独立。Desktop 内置 CLI 管理其已初始化的插件。
+本发行版不包含 Electron 应用。[`native-ui/`](../native-ui/README.md) 包含 GTK4 窗口（`crates/dsh-gtk4`）、ratatui 终端界面（`crates/dsh-tui`），以及二者共用的 `dsh-ui-client` crate。每个前端都是 SDK runtime 的客户端：它拉起 `dsh --profile sdk`，通过子进程的 stdin 与 stdout 交换按行分隔的 JSON-RPC，再把 runtime 通知映射为自身控件。前端不直接读取会话日志，因此会话语义与所有其他客户端一样由 runtime 持有。
 
-Electron 使用 Electron Node 模式启动私有 Desktop Host。Host 调用共享 CLI profile runner 与完整 Web 应用。窗口立即加载打包 Web 资源，等待启动注入后在同一文档中激活客户端插件。Web 负责 RPC 与流；桌面载体将本地页面连接到已认证的 Host。Node IPC 承载启动注入、就绪、致命错误与关闭。Desktop 默认监听系统分配的端口，profile 配置可覆盖。壳拥有的 UI 通过内置 pnpm 执行插件事务，并遵循正常用户与 profile 配置。
+Web bundle 提供浏览器客户端并打印入口 URL，从不启动浏览器。因此本地启动无需桌面环境，原生前端也无需已服务的页面。
 
 <a id="core-packages"></a>
 ## 核心包
