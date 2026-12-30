@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.4.0-alpha.1/desktop-auth-package-removal/guide.md
+/:
+  en: 78b345ee30216b3f
+  zh: e365f91cc07b3509
+/replace-the-desktop-authentication-provider:
+  en: c1c2dcddc48d45fa
+  zh: eb234c73ee9f24b3
+/replace-the-desktop-authentication-provider/change:
+  en: e24afd89d1e588e0
+  zh: 732e0f9b44aa53bc
+/replace-the-desktop-authentication-provider/migration:
+  en: 6fc370ea418ffbd7
+  zh: 1e40a9ff8b48e2fb

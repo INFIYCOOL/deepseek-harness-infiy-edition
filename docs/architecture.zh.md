@@ -41,7 +41,7 @@ Python SDK 遵循相同的应用架构。其运行时 wheel 把普通 `dsh` CLI 
 
 ## 原生前端
 
-本发行版不包含 Electron 应用。[`native-ui/`](../native-ui/README.md) 包含 GTK4 窗口（`crates/dsh-gtk4`）、ratatui 终端界面（`crates/dsh-tui`），以及二者共用的 `dsh-ui-client` crate。每个前端都是 SDK runtime 的客户端：它拉起 `dsh --profile sdk`，通过子进程的 stdin 与 stdout 交换按行分隔的 JSON-RPC，再把 runtime 通知映射为自身控件。前端不直接读取会话日志，因此会话语义与所有其他客户端一样由 runtime 持有。
+本发行版不包含 Electron 应用。[`native-ui/`](../native-ui/README.zh.md) 包含 GTK4 窗口（`crates/dsh-gtk4`）、ratatui 终端界面（`crates/dsh-tui`），以及二者共用的 `dsh-ui-client` crate。每个前端都是 SDK runtime 的客户端：它拉起 `dsh --profile sdk`，通过子进程的 stdin 与 stdout 交换按行分隔的 JSON-RPC，再把 runtime 通知映射为自身控件。前端不直接读取会话日志，因此会话语义与所有其他客户端一样由 runtime 持有。
 
 Web bundle 提供浏览器客户端并打印入口 URL，从不启动浏览器。因此本地启动无需桌面环境，原生前端也无需已服务的页面。
 
