@@ -209,10 +209,10 @@ describe('nested conditional source discovery', () => {
     expect(() => verifyNoNestedConditionals(root)).toThrow(/nested conditional expressions are forbidden/u)
   })
 
-  it('includes untracked source while excluding ignored files, vendor and archives', () => {
+  it('includes untracked source while excluding ignored files, vendor, archives and pinned forks', () => {
     const root = fixture()
     write(root, '.gitignore', 'ignored/\n')
-    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
+    for (const file of ['ignored/input.ts', 'vendor/input.ts', 'integration/forks/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
       write(root, file, nested)
     }
     git(root, 'add', '.')
