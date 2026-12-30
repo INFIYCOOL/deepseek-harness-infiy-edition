@@ -766,6 +766,15 @@ describe('gate graph validation', () => {
     })
   })
 
+  /** The shard's gate order and dependencies, shared by the Linux and Windows lanes. */
+  function expectCoverageShardGates(subject: Gate[], ownsExempt: boolean): void {
+    expect(subject.map(item => [item.id, item.needs ?? []])).toEqual([
+      ['native-system', []],
+      ['coverage', ['native-system']],
+      ...ownsExempt ? [['coverage-exempt-heavy', ['native-system']]] : [],
+    ])
+  }
+
   it.each([
     ['1/2', true],
     ['2/2', false],
@@ -773,11 +782,7 @@ describe('gate graph validation', () => {
     const subject = withPlatform('linux', () => withEnv('DSH_COVERAGE_SHARD', shard, () => withEnv('DSH_COVERAGE_PARTITIONS', '4', () =>
       withPnpmEntrypoint(() => gatesForMode('ci-coverage-shard')))))
 
-    expect(subject.map(item => [item.id, item.needs ?? []])).toEqual([
-      ['native-system', []],
-      ['coverage', ['native-system']],
-      ...ownsExempt ? [['coverage-exempt-heavy', ['native-system']]] : [],
-    ])
+    expectCoverageShardGates(subject, ownsExempt)
     expect(subject[1]).toMatchObject({
       args: ['/private/pnpm.cjs', 'run', 'test:coverage:partitioned'],
       env: { DSH_COVERAGE_EXEMPT_HEAVY: '1' },
@@ -791,11 +796,7 @@ describe('gate graph validation', () => {
     const subject = withPlatform('win32', () => withEnv('DSH_COVERAGE_SHARD', shard, () => withEnv('DSH_COVERAGE_PARTITIONS', '4', () =>
       withPnpmEntrypoint(() => gatesForMode('ci-coverage-shard')))))
 
-    expect(subject.map(item => [item.id, item.needs ?? []])).toEqual([
-      ['native-system', []],
-      ['coverage', ['native-system']],
-      ...ownsExempt ? [['coverage-exempt-heavy', ['native-system']]] : [],
-    ])
+    expectCoverageShardGates(subject, ownsExempt)
   })
 
   it('refuses a coverage shard lane without a shard', () => {

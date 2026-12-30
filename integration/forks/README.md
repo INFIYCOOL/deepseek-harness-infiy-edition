@@ -18,6 +18,8 @@ A merge needs shared history. Four of the five sources do not share any history 
 
 [`manifest.json`](manifest.json) is the machine-readable record: repository, default branch, head commit, ancestry verdict, candidate package paths, the parts to keep, and the parts to drop.
 
+[`COVERAGE.md`](COVERAGE.md) checks that record against the working tree: it names which of the five sources is actually included and which keeps are still absent.
+
 ## What each source contributes
 
 | Source | Keep | Drop |

@@ -46,7 +46,7 @@ test('loads the repository approval score policy', () => {
     ['turtle2099', 2],
   ])
   assert.deepEqual(policy.productApprovalPaths, [
-    'apps/desktop/src/**/*',
+    'native-ui/**/*',
     'packages/*/*/locale/**/*',
     'packages/*/*/src/**/*.js',
     'packages/*/*/src/**/*.mjs',
@@ -1270,7 +1270,7 @@ test('blocks two-point non-Product-Approver approval when non-comment product fi
   })
   assert.equal(result.state, 'pending')
   assert.equal(result.points, 2)
-  assert.ok(Array.isArray(seenPatterns) && seenPatterns.includes('apps/desktop/src/**/*'))
+  assert.ok(Array.isArray(seenPatterns) && seenPatterns.includes('native-ui/**/*'))
   assert.deepEqual(result.productApproval, {
     team: 'product-approvers',
     required: true,

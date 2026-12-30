@@ -50,9 +50,9 @@ async function createTempGitRepo(t) {
 test('matches the repository Product Approval include and exclude path patterns', () => {
   const repositoryGlobs = compileApprovalGlobs(policyPaths)
   const included = [
-    'apps/desktop/src/main.ts',
-    'apps/desktop/src/client/WelcomePage.tsx',
-    'apps/desktop/src/assets/icon.png',
+    'native-ui/crates/dsh-gtk4/src/main.rs',
+    'native-ui/crates/dsh-ui-client/src/session.rs',
+    'native-ui/assets/icon.png',
     'packages/account/deepseek-account/locale/en.json',
     'packages/client/ui-chat/locale/sub/zh.json',
     'packages/client/modules/src/index.ts',
@@ -81,7 +81,6 @@ test('matches the repository Product Approval include and exclude path patterns'
     '',
     'docs/architecture.md',
     'scripts/verify-doc-refs.ts',
-    'apps/desktop/tests/main.spec.ts',
     'apps/web/src/index.ts',
     'packages/core/session/src/session.ts',
     'packages/core/session/locale/en.json',

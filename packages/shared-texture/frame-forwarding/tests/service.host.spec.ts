@@ -1,5 +1,4 @@
 /** The frame-forwarding Host service exposes channels to Host plugins and drives them from the renderer through its Remote. */
-import { receiverAddon } from './desktop-receiver.ts'
 import { totalmem } from 'node:os'
 import { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -9,6 +8,9 @@ import { windowBudget } from '../src/config.ts'
 import FrameForwarding, {
   type FrameConnectionId, type FrameForwardingEvent, type FrameRxId,
 } from '../src/index.ts'
+
+/** The receiver addon path a Host supplies; the service only passes it to the forwarder's loader. */
+const receiverAddon = '/native/frame-forwarding.node'
 
 /** The forwarder has its own specs; the service sees only its operations and its listeners. */
 const forwarder = vi.hoisted(() => ({

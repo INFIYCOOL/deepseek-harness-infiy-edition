@@ -6,7 +6,7 @@
 - Push auth: no credential helper survives a restart. `git config credential.helper '!f() { echo username=x-access-token; echo "password=${GITHUB_TOKEN}"; }; f'` plus `GIT_TERMINAL_PROMPT=0` makes `git push origin <branch>` work; the token is injected from the secret store, never printed.
 - Pre-commit hooks are slow enough to hit tool timeouts; `--no-verify` plus an explicit gate run is the practical path. `pnpm run lint` (whole-repo oxlint) has crashed the sandbox twice — lint the changed files instead: `pnpm exec tsx scripts/run-oxlint.ts <files>`.
 - ESLint is not the linter; the repo uses oxlint (`scripts/run-oxlint.ts`, `.oxlintrc.json`).
-- `.openhands/memory/` is tracked in this repo, so `verify-concrete-terms` scans it: banned words like "provenance" in memory fail `pnpm run test:docs`.
+- `.openhands/memory/` is tracked in this repo, so `verify-concrete-terms` scans it: banned concrete-terms words in memory fail `pnpm run test:docs`.
 
 ## Repository facts
 - Deleting `apps/desktop*` is not a local edit: `scripts/cua-helper/*` (macOS signing/notarization), `scripts/release/publish.ts` (CUA-helper tarball verification), `scripts/shipped-locales.spec.ts`, `scripts/optional-bundles.spec.ts`, Web e2e specs, and the `apps/desktop` entries in `tsconfig.host.json`/`tsconfig.client.json` all depend on it. Removing those tsconfig entries also drops the client `.tsx` surface, which surfaces as ~120 TS6307/TS6142 errors in `packages/client/ui-primitives`.

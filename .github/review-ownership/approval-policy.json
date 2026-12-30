@@ -30,7 +30,7 @@
     "**/vitest.*"
   ],
   "productApprovalPaths": [
-    "apps/desktop/src/**/*",
+    "native-ui/**/*",
     "packages/*/*/locale/**/*",
     "packages/*/*/src/**/*.js",
     "packages/*/*/src/**/*.mjs",
