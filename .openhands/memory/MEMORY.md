@@ -13,5 +13,5 @@
 - The five forks share no git history with this repo's base, so integration is path-by-path porting, not merging.
 
 ## Delivered
-- `feat/native-first` (PR #1, draft): `native-ui/` Rust workspace (dsh-ui-client / dsh-tui / dsh-gtk4) + `integration/forks/` provenance.
+- `feat/native-first` (PR #1, draft): `native-ui/` Rust workspace (dsh-ui-client / dsh-tui / dsh-gtk4) + `integration/forks/` pinned fork sources.
 - `wip/electron-removal` (branch only): in-progress Electron teardown; typecheck red.

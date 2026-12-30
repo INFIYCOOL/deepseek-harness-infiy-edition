@@ -11,7 +11,7 @@ English | [中文](guide.zh.md)
 
 The Electron Desktop application and its packaging workflows are removed from this edition. `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher` no longer exist, the `desktop` profile name is no longer reserved, and the `build:desktop`, `dev:desktop`, `start:desktop`, `package:desktop*`, and `upload:*` scripts are gone.
 
-Two native frontends in [`native-ui/`](../../../native-ui/README.md) take their place: a GTK4 window (`dsh-gtk4`) and a ratatui terminal UI (`dsh-tui`). Both are clients of the SDK runtime and share one protocol client.
+Two native frontends in [`native-ui/`](../../../../native-ui/README.md) take their place: a GTK4 window (`dsh-gtk4`) and a ratatui terminal UI (`dsh-tui`). Both are clients of the SDK runtime and share one protocol client.
 
 ## Migration
 

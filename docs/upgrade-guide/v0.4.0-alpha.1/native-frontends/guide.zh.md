@@ -11,7 +11,7 @@ description: "本版本移除 Electron 桌面应用，改由原生 GTK4 与终�
 
 本版本移除了 Electron 桌面应用及其打包工作流。`apps/desktop`、`apps/desktop-host` 与 `apps/desktop-publisher` 已不存在，`desktop` 不再是保留的 profile 名称，`build:desktop`、`dev:desktop`、`start:desktop`、`package:desktop*` 与 `upload:*` 脚本已删除。
 
-替代者是 [`native-ui/`](../../../native-ui/README.md) 中的两个原生前端：GTK4 窗口（`dsh-gtk4`）与 ratatui 终端界面（`dsh-tui`）。两者都是 SDK 运行时的客户端，并共用同一个协议客户端。
+替代者是 [`native-ui/`](../../../../native-ui/README.zh.md) 中的两个原生前端：GTK4 窗口（`dsh-gtk4`）与 ratatui 终端界面（`dsh-tui`）。两者都是 SDK 运行时的客户端，并共用同一个协议客户端。
 
 ## 迁移
 
