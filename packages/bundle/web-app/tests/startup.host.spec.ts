@@ -43,7 +43,7 @@ it('keeps startup dormant when printing is disabled', async () => {
 it('waits for Loader settlement and suppresses a disposed publication', async () => {
   const gate = Promise.withResolvers<undefined>()
   const { ctx, baseUrl, log } = await setup({ settle: () => gate.promise })
-  const plugin = ctx.plugin({ apply(scope: Context) { publishStartup(scope, { printUrl: true }, baseUrl) } })
+  const plugin = ctx.use({ apply(scope: Context) { publishStartup(scope, { printUrl: true }, baseUrl) } })
   await plugin.await()
   expect(log).not.toHaveBeenCalled()
   await plugin.dispose()
@@ -61,7 +61,7 @@ it('does not publish when the server is unavailable during the audit', async () 
     entered.resolve(undefined)
     return audited.promise
   })
-  const plugin = ctx.plugin({ apply(scope: Context) { publishStartup(scope, { printUrl: true }, baseUrl) } })
+  const plugin = ctx.use({ apply(scope: Context) { publishStartup(scope, { printUrl: true }, baseUrl) } })
   try {
     await plugin.await()
     await entered.promise
@@ -114,7 +114,7 @@ it.each([
 ])('announces=$announces after the $id sibling fails', async ({ id, announces }) => {
   const { ctx, baseUrl, log } = await setup()
   ctx.baseUrl = 'file:///'
-  await ctx.plugin(Loader)
+  await ctx.use(Loader)
   ctx.loader.builtins.failure = () => { throw new Error('sibling rejected') }
   await ctx.loader.root.update([{ id, name: 'cordis:failure' }])
   await ctx.loader.await()
@@ -129,10 +129,10 @@ it.each([
 it('publishes at most once across WebApp reloads in the same application', async () => {
   const { ctx, baseUrl, log } = await setup()
   const config = { printUrl: true, publicUrl: baseUrl(), surfaceContext: false }
-  const first = ctx.plugin({ apply }, config)
+  const first = ctx.use({ apply }, config)
   await first.await()
   await first.dispose()
-  await ctx.plugin({ apply }, config).await()
+  await ctx.use({ apply }, config).await()
   expect(log).toHaveBeenCalledTimes(1)
 })
 
