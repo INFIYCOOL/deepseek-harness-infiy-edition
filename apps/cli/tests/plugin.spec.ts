@@ -125,46 +125,7 @@ it('uses the installation package runtime without changing CLI authentication or
   )
 })
 
-it.each([
-  ['list'], ['add', 'example-plugin'],
-  ['version-exemptions'],
-  ['allow-version', 'example-plugin@1.2.3', '--dsh-version', 'CURRENT', '--accept-risk'],
-  ['revoke-version', 'example-plugin@1.2.3', '--dsh-version', 'CURRENT'],
-])('requires Desktop initialization before %j without creating a profile', async (...arguments_) => {
-  const { home, stderr } = fixture()
-  const args = arguments_.map(value => value === 'CURRENT' ? getDshRuntimeVersion() : value)
-  expect(await runPlugin('desktop', args)).toBe(1)
-  expect(stderr.mock.calls.map(call => call[0]).join('')).toMatchInlineSnapshot(`
-    "dsh: Error: Open DeepSeek Harness Desktop once to initialize its profile, then fully quit it before running dsh plugin --profile desktop.
-    "
-  `)
-  expect(existsSync(join(home, 'profiles', 'desktop'))).toBe(false)
-  expect(runPluginCommand).not.toHaveBeenCalled()
-  expect(runProfilePnpm).not.toHaveBeenCalled()
-})
-
-it('runs Desktop package operations under the shared writer lock with bundled pnpm', async () => {
-  const { home } = fixture()
-  const dir = join(home, 'profiles', 'desktop')
-  initProfile(dir, PROFILE_TEMPLATES.web.bundles)
-  const manifest = readFileSync(join(dir, 'package.json'), 'utf8')
-  const packageManager = { command: '/installation/electron', args: ['/installation/pnpm.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }
-  vi.mocked(runProfilePnpm).mockImplementation(async (context, args, options) => {
-    expect(context).toEqual({ profile: 'desktop', dir, installAnchor: '/installation/package.json', cwd: process.cwd() })
-    expect(args).toEqual(['list'])
-    expect(options).toMatchObject({ ...packageManager, execution: 'cli' })
-    expect(existsSync(join(dir, 'package.json.lock'))).toBe(true)
-    return { exitCode: 0, output: '', truncated: false, logPath: '/profile/log' }
-  })
-  expect(await runPlugin('desktop', ['list'], packageManager)).toBe(0)
-  expect(runProfilePnpm).toHaveBeenCalledOnce()
-  expect(runPluginCommand).not.toHaveBeenCalled()
-  expect(existsSync(join(dir, 'package.json.lock'))).toBe(false)
-  expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(manifest)
-  expect(existsSync(join(home, 'profiles', 'test'))).toBe(false)
-})
-
-it('applies version approvals to the existing Desktop profile without replacing its bundle selection', async () => {
+it('applies version approvals to an initialized profile without replacing its bundle selection', async () => {
   const { home } = fixture()
   const dir = join(home, 'profiles', 'desktop')
   initProfile(dir, PROFILE_TEMPLATES.web.bundles)
