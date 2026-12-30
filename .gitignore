@@ -58,3 +58,6 @@ native/system/test/bin/
 /Heap.*.heapsnapshot
 /report.*.json
 /review-*.html
+
+# Pinned fork checkouts materialized by integration/forks/sync-forks.sh.
+/integration/forks/.work/
