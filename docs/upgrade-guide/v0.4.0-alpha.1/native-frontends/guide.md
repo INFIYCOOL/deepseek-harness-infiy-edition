@@ -20,7 +20,4 @@ Two native frontends in [`native-ui/`](../../../native-ui/README.md) take their 
 3. Profiles that relied on the reserved `desktop` profile name keep working under that name; the launcher no longer rejects it.
 4. Automation that installed the Desktop package switches to a native frontend or to `dsh --profile headless`.
 
-## Limits
-
-- The native frontends cover one session transcript, streaming text, tool calls, and permission requests. Settings, plugin market, terminal panels, and remote connections remain Web UI surfaces.
-- Structured user questions are declined by both native frontends.
+The native frontends cover one session transcript, streaming text, tool calls, and permission requests. Settings, plugin market, terminal panels, and remote connections remain Web UI surfaces, and structured user questions are declined by both native frontends.

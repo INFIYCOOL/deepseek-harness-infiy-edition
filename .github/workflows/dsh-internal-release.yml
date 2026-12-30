@@ -62,17 +62,6 @@ jobs:
           print('The delivery job waits for the runtime build to finish.')
           PY
 
-  cua-helper-macos:
-    needs: runtime
-    uses: ./.github/workflows/cua-helper-package-macos.yml
-    with:
-      preset: production
-      reuse: false
-
-  cua-helper-windows:
-    needs: runtime
-    uses: ./.github/workflows/cua-helper-package-windows.yml
-
   wait-arm:
     needs: runtime
     # Keep the sole internal Mac available for the ARM input job.
@@ -107,18 +96,14 @@ jobs:
           PY
 
   delivery:
-    needs: [runtime, cua-helper-macos, cua-helper-windows, wait-arm]
+    needs: [runtime, wait-arm]
     runs-on: [self-hosted, macOS, ARM64, dsh-mac-package-trial]
     timeout-minutes: 190
     steps:
-      - name: Wait for runtime and publish helper delivery
+      - name: Wait for runtime and publish delivery
         env:
           DSH_PACKAGE_API_TOKEN: ${{ secrets.DSH_PACKAGE_API_TOKEN }}
           BUILD_ID: ${{ needs.runtime.outputs.build-id }}
-          MACOS_RUN_ID: ${{ needs.cua-helper-macos.outputs.run-id }}
-          MACOS_ARTIFACT_ID: ${{ needs.cua-helper-macos.outputs.artifact-id }}
-          WINDOWS_RUN_ID: ${{ needs.cua-helper-windows.outputs.run-id }}
-          WINDOWS_ARTIFACT_ID: ${{ needs.cua-helper-windows.outputs.artifact-id }}
         run: |
           python3 - <<'PY'
           import json, os, time, urllib.request
@@ -141,14 +126,12 @@ jobs:
               if job['status'] in ('failed', 'attention') or time.monotonic() >= deadline:
                   raise SystemExit('Runtime did not complete; inspect build ' + os.environ['BUILD_ID'])
               time.sleep(20)
-          refs = {'macos': {'run_id': os.environ['MACOS_RUN_ID'], 'artifact_id': os.environ['MACOS_ARTIFACT_ID']},
-                  'windows': {'run_id': os.environ['WINDOWS_RUN_ID'], 'artifact_id': os.environ['WINDOWS_ARTIFACT_ID']}}
-          result = request(path + '/helpers', refs)
+          # Helper delivery left with the Desktop packaging pipeline; the service
+          # reads runtime output only.
+          result = request(path + '/runtime')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('## dsh internal release\n\nHarness: `' + result['harness_commit'] + '`\n\n')
               summary.write('- Runtime wheelhouse: `' + result['runtime']['wheelhouse_dir'] + '`\n')
-              for platform, helper in result['helpers'].items():
-                  summary.write('- ' + platform + ' helper: `' + helper['path'] + '`\n')
               summary.write('\nRuntime version: `' + result['runtime']['layer_version'] + '`\n\n')
               summary.write('### agent-code-cli-env pipeline variables\n\n```text\n')
               for key, value in result['env_pipeline_variables'].items():

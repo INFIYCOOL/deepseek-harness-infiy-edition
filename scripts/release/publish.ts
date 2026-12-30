@@ -12,9 +12,6 @@
  * the same artifact safe.
  */
 
-import { cuaHelperSourceDigest } from '../cua-helper/build-inputs.ts'
-import { verifyCuaHelperTarball } from '../cua-helper/verify-tarball.ts'
-import { verifyWindowsHelperTarball } from '../cua-helper/verify-windows.ts'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -22,7 +19,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { valid, validRange } from 'semver'
 import { releaseFamily } from './families.ts'
-import { attempt, attemptEchoed, capture, isEntry } from './process.ts'
+import { attempt, attemptEchoed, isEntry } from './process.ts'
 import { packedIdentity, readPublishOrder, type PackedIdentity } from './tarball.ts'
 
 /**
@@ -188,16 +185,6 @@ export async function publishRelease(familyId: string, directory: string, distTa
     const tarball = join(directory, filename)
     return { tarball, ...packedIdentity(tarball) }
   })
-  const root = resolve(import.meta.dirname, '../..')
-  if (family.id === 'dsh') {
-    const [windows, duplicate] = order.filter(member => member.name === '@deepseek-ai/dsh-cua-windows')
-    if (!windows || duplicate) throw new Error('DSH publication requires exactly one Windows CUA package in publish-order.txt')
-    verifyWindowsHelperTarball(windows.tarball, { commit: capture('git', ['rev-parse', 'HEAD'], { cwd: root }) })
-  }
-  for (const member of order) {
-    if (member.name !== '@deepseek-ai/dsh-cua-macos') continue
-    await verifyCuaHelperTarball(member.tarball, { sourceDigest: cuaHelperSourceDigest(root) })
-  }
   if (distTag !== undefined) {
     for (const member of order) verifyDistTag(member, distTag)
   }

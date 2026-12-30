@@ -1,13 +1,13 @@
 /**
- * Builds and loads `fixtures/fake-sink.cc`, a stand-in for Desktop's shared-texture hop sink that native tests attach
- * to the built receiver, with the host toolchain: MSVC's developer environment on Windows, clang++ on macOS.
+ * Builds and loads `fixtures/fake-sink.cc`, a stand-in for the shared-texture hop sink that native tests attach to the
+ * built receiver, with the host toolchain: MSVC's developer environment on Windows, clang++ on macOS.
  */
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect } from 'vitest'
-import { nativeBuildEnvironment } from '../../../../apps/desktop/scripts/native-package-builds.mjs'
+import { nativeBuildEnvironment } from './native-build-environment.ts'
 
 /** One presentation the fake sink accepted. */
 export interface FakePresented {
