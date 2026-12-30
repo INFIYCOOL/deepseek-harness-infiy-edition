@@ -52,7 +52,7 @@ it('prints its tokenized URL only after the complete authenticated page is reach
   })
   await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(config).href } })
   await ctx.loader.await()
-  await auditStartupEntries(ctx[Context.root], 'startup fixture', () => {})
+  await auditStartupEntries(ctx, 'startup fixture', () => {})
   await vi.waitFor(() => {
     expect(originalLog.mock.calls.some(call => String(call[0]).startsWith('dsh web: '))).toBe(true)
   })
