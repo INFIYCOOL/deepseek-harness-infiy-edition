@@ -55,3 +55,4 @@ native/system/test/bin/
 
 # Pinned fork checkouts materialized by integration/forks/sync-forks.sh.
 /integration/forks/.work/
+conversation_*.zip

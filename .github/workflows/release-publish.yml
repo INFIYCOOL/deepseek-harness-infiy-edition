@@ -235,6 +235,9 @@ jobs:
         run: pnpm run release:verify --family dsh ${{ inputs.skip-tag-check && '--skip-tag-check' || '' }}
 
       # pnpm's default scheduler width; the recorded publish order drives publication.
+      - name: Build
+        run: pnpm run build:official --serial
+
       - name: Pack release tarballs
         run: pnpm run release:pack --family dsh --out dist/npm
 
