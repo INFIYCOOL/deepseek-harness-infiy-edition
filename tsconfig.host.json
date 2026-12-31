@@ -459,13 +459,10 @@
     { "path": "./apps/cli" },
     { "path": "./apps/plugin-market-generator" },
     { "path": "./packages/shared-texture/shared-texture/tsconfig.host.json" },
-    // Host-face Web e2e tests import these Client sources through the
-    // `@deepseek-ai/dsh-client-*/client` paths pattern. The references keep those
-    // files owned by their Client projects instead of entering this program.
-    { "path": "./packages/client/ui-slots" },
-    { "path": "./packages/client/ui-renderer" },
-    { "path": "./packages/client/script-realm" },
-    { "path": "./packages/client/resources" },
+    // Host-face tests in apps/web/tests and packages/*/*/tests import Client sources, and the
+    // Host program can only type them through the split packages' Client leaves. The Desktop
+    // apps owned those sources inside this build graph until the native-frontend edition
+    // removed them; the face checker admits exactly these root-aggregate edges.
     { "path": "./packages/client/modules/tsconfig.client.json" },
     { "path": "./packages/client/connection/tsconfig.client.json" },
     { "path": "./packages/api/workspace-files/tsconfig.client.json" },

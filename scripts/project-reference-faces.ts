@@ -19,6 +19,22 @@ const WORKSPACE_MANIFESTS = [
 ] as const
 
 /**
+ * Split packages whose Client sources the Host aggregate types for its own tests.
+ *
+ * Host-face tests in the Web app and package test trees import Client sources, and a
+ * Host program can only type them through the package's Client leaf. The Desktop apps owned
+ * those sources inside the Host build graph until the native-frontend edition removed them,
+ * so the root Host aggregate carries these edges. The Client aggregate owns the graph below
+ * them, so traversal stops here.
+ */
+const HOST_AGGREGATE_CLIENT_LEAVES: ReadonlySet<string> = new Set([
+  'packages/api/gateway',
+  'packages/api/workspace-files',
+  'packages/client/connection',
+  'packages/client/modules',
+])
+
+/**
  * Find references that enter the wrong leaf of a split Host/Client project.
  *
  * A single-config project is neutral and may participate in either graph. Once
@@ -30,8 +46,9 @@ const WORKSPACE_MANIFESTS = [
  */
 export function collectProjectReferenceFaceViolations(root: string): string[] {
   const splitRoots = splitProjectRoots(root)
+  const hostAggregate = resolve(root, 'tsconfig.host.json')
   const violations: string[] = []
-  const pending = [resolve(root, 'tsconfig.host.json'), resolve(root, 'tsconfig.client.json')]
+  const pending = [hostAggregate, resolve(root, 'tsconfig.client.json')]
   const visited = new Set<string>()
   for (let configPath = pending.pop(); configPath !== undefined; configPath = pending.pop()) {
     if (visited.has(configPath) || !existsSync(configPath)) continue
@@ -50,6 +67,11 @@ export function collectProjectReferenceFaceViolations(root: string): string[] {
         }
         const expected = resolve(splitRoot, `tsconfig.${face}.json`)
         if (targetConfig !== expected) {
+          if (configPath === hostAggregate
+            && targetConfig === resolve(splitRoot, 'tsconfig.client.json')
+            && HOST_AGGREGATE_CLIENT_LEAVES.has(repoPath(root, splitRoot))) {
+            continue
+          }
           violations.push(
             `${repoPath(root, configPath)}: Project Reference ${JSON.stringify(reference)} enters split project ${repoPath(root, splitRoot)} from a ${faceLabel(face)} config; reference ${JSON.stringify(repoPath(root, expected))} instead`,
           )

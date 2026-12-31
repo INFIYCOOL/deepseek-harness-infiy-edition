@@ -18,11 +18,13 @@ function writeJson(path: string, value: unknown): void {
 function workspaceFixture(options: {
   readonly host: readonly string[]
   readonly client: readonly string[]
+  readonly splitPath?: string
 }): string {
   const root = mkdtempSync(join(tmpdir(), 'dsh-project-reference-faces-'))
   roots.push(root)
   const shared = join(root, 'packages/core/shared')
-  const split = join(root, 'packages/api/split')
+  const splitPath = options.splitPath ?? 'packages/api/split'
+  const split = join(root, splitPath)
   mkdirSync(shared, { recursive: true })
   mkdirSync(split, { recursive: true })
   writeJson(join(root, 'tsconfig.base.json'), {})
@@ -37,8 +39,9 @@ function workspaceFixture(options: {
     files: [],
     references: [{ path: './tsconfig.host.json' }, { path: './tsconfig.client.json' }],
   })
-  writeJson(join(split, 'tsconfig.host.json'), { references: [{ path: '../../core/shared' }] })
-  writeJson(join(split, 'tsconfig.client.json'), { references: [{ path: '../../core/shared' }] })
+  const sharedFromSplit = relative(split, shared).split(sep).join('/')
+  writeJson(join(split, 'tsconfig.host.json'), { references: [{ path: sharedFromSplit }] })
+  writeJson(join(split, 'tsconfig.client.json'), { references: [{ path: sharedFromSplit }] })
   writeJson(join(root, 'tsconfig.host.json'), {
     references: options.host.map(path => ({ path })),
   })
@@ -71,6 +74,16 @@ describe('Project Reference compiler faces', () => {
       'tsconfig.client.json: Project Reference "./packages/api/split" enters split project packages/api/split from a Client config; reference "packages/api/split/tsconfig.client.json" instead',
       'tsconfig.host.json: Project Reference "./packages/api/split/tsconfig.client.json" enters split project packages/api/split from a Host config; reference "packages/api/split/tsconfig.host.json" instead',
     ])
+  })
+
+  it('admits the root Host aggregate edges that type Host tests against Client sources', () => {
+    const root = workspaceFixture({
+      host: ['./packages/client/modules/tsconfig.client.json'],
+      client: ['./packages/client/modules/tsconfig.client.json'],
+      splitPath: 'packages/client/modules',
+    })
+
+    expect(collectProjectReferenceFaceViolations(root)).toEqual([])
   })
 
   it('uses the referencing project face throughout the reachable graph', () => {
