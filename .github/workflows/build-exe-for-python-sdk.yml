@@ -166,6 +166,12 @@ jobs:
           && vars.DSH_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-2vcpu-windows-2025'
           || matrix.runner }}
     timeout-minutes: 45
+    # The checkout root of this repository is long enough that committed
+    # session-upgrade fixtures exceed the Windows 260-character path limit.
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     strategy:
       fail-fast: false
       matrix:
