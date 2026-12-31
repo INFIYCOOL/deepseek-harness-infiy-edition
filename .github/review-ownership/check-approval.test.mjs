@@ -458,7 +458,7 @@ for (const reviewers of [['first', 'second'], ['turtle1999', 'first']]) {
 test('scores ownership using the configured default and required points', async () => {
   const result = await evaluateApproval({
     event: pullRequestEvent(),
-    policySource: JSON.stringify({ requiredPoints: 5, defaultPoints: 2, reviewerPoints: {}, productApprovalPaths: ['apps/desktop/src/**/*'], techApprovalPaths: ['**/*'], techApprovalTeam: 'tech-approvers' }),
+    policySource: JSON.stringify({ requiredPoints: 5, defaultPoints: 2, reviewerPoints: {}, productApprovalPaths: ['apps/web/src/**/*'], techApprovalPaths: ['**/*'], techApprovalTeam: 'tech-approvers' }),
     getOwnership: async () => ({ totalLines: 100, reviewerLines: { writer: 9 } }),
     api: async path => path.includes('/reviews?') ? [review('writer', 'APPROVED')] : { permission: 'write' },
   })
@@ -1540,7 +1540,7 @@ test('skips Product Approval team lookup and diff inspection when DSH_PRODUCT_AP
     },
     getApprovalScope: async () => {
       diffCalls++
-      return { productFiles: ['apps/desktop/src/main.ts'] }
+      return { productFiles: ['apps/web/src/main.ts'] }
     },
     api: async path => {
       if (path.includes('/reviews?')) return [review('imccyu', 'APPROVED')]
@@ -1563,7 +1563,7 @@ test('blocks two-point non-Product-Approver approval when non-exempt product fil
     teamApi: teamApiOf('product-author', 'product-reviewer'),
     getApprovalScope: async (_pull, _api, options) => {
       seenPatterns = options?.productPatterns
-      return { productFiles: ['packages/client/modules/src/index.ts', 'apps/desktop/src/main.ts'] }
+      return { productFiles: ['packages/client/modules/src/index.ts', 'apps/web/src/main.ts'] }
     },
     api: async path => {
       if (path.includes('/reviews?')) return [review('imccyu', 'APPROVED')]
@@ -1579,7 +1579,7 @@ test('blocks two-point non-Product-Approver approval when non-exempt product fil
     required: true,
     satisfied: false,
     approvers: [],
-    files: ['apps/desktop/src/main.ts', 'packages/client/modules/src/index.ts'],
+    files: ['apps/web/src/main.ts', 'packages/client/modules/src/index.ts'],
   })
 })
 
@@ -1592,7 +1592,7 @@ test('skips diff inspection when a dynamically fetched team member directly appr
     teamApi: teamApiOf('product-reviewer'),
     getApprovalScope: async () => {
       diffCalls++
-      return { productFiles: ['apps/desktop/src/main.ts'] }
+      return { productFiles: ['apps/web/src/main.ts'] }
     },
     api: async path => {
       if (path.includes('/reviews?')) return [review('imccyu', 'APPROVED'), review('product-reviewer', 'APPROVED')]
@@ -1672,7 +1672,7 @@ test('read-only team members and PR authors cannot satisfy Product approval', as
     policySource,
     productApprovalTeamSource: 'product-approvers',
     teamApi: teamApiOf('product-reviewer'),
-    getApprovalScope: async () => ({ productFiles: ['apps/desktop/src/main.ts'] }),
+    getApprovalScope: async () => ({ productFiles: ['apps/web/src/main.ts'] }),
     api: async path => {
       if (path.includes('/reviews?')) return [review('imccyu', 'APPROVED'), review('product-reviewer', 'APPROVED')]
       if (path.includes('/collaborators/imccyu/permission')) return { permission: 'write' }
@@ -1690,7 +1690,7 @@ test('read-only team members and PR authors cannot satisfy Product approval', as
     policySource,
     productApprovalTeamSource: 'product-approvers',
     teamApi: teamApiOf('product-author', 'product-reviewer'),
-    getApprovalScope: async () => ({ productFiles: ['apps/desktop/src/main.ts'] }),
+    getApprovalScope: async () => ({ productFiles: ['apps/web/src/main.ts'] }),
     api: async path => {
       if (path.includes('/reviews?')) return [review('imccyu', 'APPROVED'), review('product-author', 'APPROVED')]
       if (path.includes('/permission')) return { permission: 'admin' }
@@ -1716,7 +1716,7 @@ test('fails closed when getApprovalScope returns malformed data or teamApi is un
     }),
     /TEAM_READ_TOKEN is not set/u,
   )
-  for (const invalid of [null, {}, { productFiles: 'apps/desktop/src/main.ts' }, { productFiles: [''] }]) {
+  for (const invalid of [null, {}, { productFiles: 'apps/web/src/main.ts' }, { productFiles: [''] }]) {
     await assert.rejects(
       evaluateApproval({
         event: pullRequestEvent(),

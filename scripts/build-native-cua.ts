@@ -4,10 +4,9 @@ import { access, mkdir, mkdtemp, readFile, rename, rm, stat } from 'node:fs/prom
 import { join, posix, resolve } from 'node:path'
 import { execa } from 'execa'
 import { z } from 'zod'
-import { verifyMacOSRuntimeCode } from '../apps/desktop/scripts/verify-macos-signature.mjs'
 import { withFileLock, writeFileAtomic } from '../packages/util/atomic-write/src/index.ts'
 import { CLIENT_BUILD_PROFILE_SELECTOR, parseClientBuildProfile } from './client-build-environment.ts'
-import { CUA_APPLICATION, cuaApplicationDigest } from './cua-helper/payload.ts'
+import { CUA_APPLICATION, cuaApplicationDigest } from './cua-helper/application.ts'
 import { isEntry } from './release/process.ts'
 
 type Variant = 'dev' | 'release'
@@ -17,11 +16,12 @@ interface BuildHost {
   env: NodeJS.ProcessEnv
 }
 
+// Release-time signature verification belonged to the Desktop packaging pipeline, which
+// this edition does not ship; the helper signs through `build_app.py` and stays local.
 const tools = {
   async run(command: string, args: string[]): Promise<void> {
     await execa(command, args, { stdio: 'inherit', killDescendants: true })
   },
-  verifyMacOSRuntimeCode,
 }
 
 function macSigning(variant: Variant, env: NodeJS.ProcessEnv) {
@@ -33,9 +33,8 @@ function macSigning(variant: Variant, env: NodeJS.ProcessEnv) {
   }
   const args = ['--identity', identity, '--keychain', keychain]
   if (variant === 'dev') return { args }
-  const match = /^Developer ID Application: (.+ \(([A-Z0-9]{10})\))$/u.exec(identity)
-  if (!match?.[1] || !match[2]) throw new Error('CUA: official DSH_CUA_SIGNING_IDENTITY must be the full Developer ID Application: Name (TEAMID) certificate name')
-  return { args, expected: { signingIdentity: match[1], teamId: match[2] } }
+  if (!/^Developer ID Application: .+ \([A-Z0-9]{10}\)$/u.test(identity)) throw new Error('CUA: official DSH_CUA_SIGNING_IDENTITY must be the full Developer ID Application: Name (TEAMID) certificate name')
+  return { args }
 }
 
 interface Target {
@@ -55,7 +54,6 @@ async function buildMac({ native, prepared, arch, variant }: Target, env: NodeJS
   )
   const application = join(prepared, bundle, variant === 'dev' ? 'DSH Computer Use Dev.app' : CUA_APPLICATION)
   await access(join(application, 'Contents/MacOS/dsh-cua-native'), constants.X_OK)
-  if (signing.expected) runner.verifyMacOSRuntimeCode(application, signing.expected)
   return bundle
 }
 

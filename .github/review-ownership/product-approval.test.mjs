@@ -387,12 +387,12 @@ test('inspectApprovalDiff exempts comment-only .ts edits and catches code, .tsx,
   await write('packages/client/modules/src/to-delete.ts', '// only comment\n')
   await write('packages/client/modules/src/to-rename.ts', 'export const r = 1\n')
   await write('packages/core/session/src/core-code.ts', 'export const c = 1\n')
-  await write('apps/desktop/src/main.ts', '// old link\nexport const d = 1\n')
+  await write('apps/web/src/main.ts', '// old link\nexport const d = 1\n')
   const base = await commit('base')
 
-  // Comment-only PR: touches comment-only.ts, apps/desktop/src/main.ts, and core code
+  // Comment-only PR: touches comment-only.ts, apps/web/src/main.ts, and core code
   await write('packages/client/modules/src/comment-only.ts', '/**\n * See archived/a.md\n */\nexport const a = 1\n')
-  await write('apps/desktop/src/main.ts', '// new link\nexport const d = 1\n')
+  await write('apps/web/src/main.ts', '// new link\nexport const d = 1\n')
   await write('packages/core/session/src/core-code.ts', 'export const c = 2\n')
   await write('docs/note.md', 'hello\n')
   const commentOnlyHead = await commit('comment-only')
@@ -527,7 +527,7 @@ test('Tech inspects both sides of renames across excluded directories without re
 test('approvalScope fetches via isolated bare repo, deepens when needed, ignores base-only edits, and strips credentials', async t => {
   const { root, git, write, commit } = await createTempGitRepo(t)
   await write('packages/client/modules/src/index.ts', '// old\nexport const x = 1\n')
-  await write('apps/desktop/src/base-only.ts', 'export const base = 1\n')
+  await write('apps/web/src/base-only.ts', 'export const base = 1\n')
   const fork = await commit('fork')
 
   // Advance PR branch with comment-only edit
@@ -538,10 +538,10 @@ test('approvalScope fetches via isolated bare repo, deepens when needed, ignores
   await write('packages/client/modules/src/index.ts', '// new\nexport const x = 2\n')
   const prCodeHead = await commit('pr-code')
 
-  // Advance master by 3 commits touching apps/desktop/src/base-only.ts (so depth=1 must deepen!)
+  // Advance master by 3 commits touching apps/web/src/base-only.ts (so depth=1 must deepen!)
   await git('checkout', '--detach', fork)
   for (let step = 2; step <= 4; step++) {
-    await write('apps/desktop/src/base-only.ts', `export const base = ${step}\n`)
+    await write('apps/web/src/base-only.ts', `export const base = ${step}\n`)
     await commit(`base-${step}`)
   }
   const masterTip = await git('rev-parse', 'HEAD')

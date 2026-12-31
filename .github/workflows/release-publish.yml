@@ -187,6 +187,10 @@ jobs:
 
   pack:
     name: Pack npm tarballs
+    # Packs only for a release tag or an explicit skip-tag-check run, and never while
+    # OIDC initialization owns the ref. The helper jobs that carried this admission
+    # left with Desktop packaging.
+    if: inputs.mode != 'oidc-init' && (startsWith(github.ref, 'refs/tags/dsh-v') || inputs.skip-tag-check)
     # The Host aggregate check needs more memory than a standard runner has.
     runs-on: dsh-ubuntu-24-04-8core
     permissions:

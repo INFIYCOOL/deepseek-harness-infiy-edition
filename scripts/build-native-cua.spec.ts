@@ -35,9 +35,8 @@ function fixture(platform: NodeJS.Platform = 'darwin', arch = 'arm64') {
     writeFileSync(join(directory, 'dsh-cua-native'), 'binary', { mode: 0o755 })
     writeFileSync(join(prepared, 'current.json'), JSON.stringify({ bundle }))
   })
-  const verifyMacOSRuntimeCode = vi.fn()
-  const build = (env: NodeJS.ProcessEnv = {}) => buildNativeCua(root, { platform, arch, env }, { run, verifyMacOSRuntimeCode })
-  return { root, native, prepared, selection, run, verifyMacOSRuntimeCode, build }
+  const build = (env: NodeJS.ProcessEnv = {}) => buildNativeCua(root, { platform, arch, env }, { run })
+  return { root, native, prepared, selection, run, build }
 }
 
 it.each([['linux', 'x64'], ['darwin', 'ia32'], ['win32', 'arm']] as const)('does not cross-build on %s/%s', async (platform, arch) => {
@@ -67,20 +66,12 @@ it('builds an ad-hoc Dev app by default and passes an explicit personal certific
   expect(f.selection()).toEqual({ variant: 'dev', generation: 'a'.repeat(64) })
   await f.build({ ...official, DSH_BUILD_CLIENT_PROFILE: 'local', DSH_CLIENT_BUILD_PROFILE: 'official', DSH_CUA_SIGNING_IDENTITY: 'a'.repeat(40) })
   expect(f.run.mock.calls[1]![1].slice(-6)).toEqual(['--variant', 'dev', '--identity', 'a'.repeat(40), '--keychain', official.DSH_CUA_SIGNING_KEYCHAIN])
-  expect(f.verifyMacOSRuntimeCode).not.toHaveBeenCalled()
 })
 
-it('verifies the requested Developer ID before selecting the release bundle, without touching native/bin', async () => {
+it('selects the release bundle for an official profile without touching native/bin', async () => {
   const f = fixture()
   await f.build()
-  f.verifyMacOSRuntimeCode.mockImplementationOnce(() => { throw new Error('signature mismatch') })
-  await expect(f.build(official)).rejects.toThrow('signature mismatch')
-  expect(f.selection()).toEqual({ variant: 'dev', generation: 'a'.repeat(64) })
-  await f.build({ ...official, DSH_BUILD_CLIENT_PROFILE: undefined, DSH_CLIENT_BUILD_PROFILE: 'official' })
-  expect(f.verifyMacOSRuntimeCode).toHaveBeenCalledTimes(2)
-  expect(f.verifyMacOSRuntimeCode).toHaveBeenCalledWith(join(f.prepared, 'b'.repeat(64), 'DSH Computer Use.app'), {
-    signingIdentity: 'Example (ABCDEFGHIJ)', teamId: 'ABCDEFGHIJ',
-  })
+  await f.build(official)
   expect(f.selection()).toEqual({ variant: 'release', generation: 'b'.repeat(64) })
   expect(existsSync(join(f.native, 'bin'))).toBe(false)
 })

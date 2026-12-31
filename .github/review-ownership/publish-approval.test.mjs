@@ -1581,7 +1581,7 @@ test('attributes both delegated team approvals and retracts when only the Produc
     productApprovalTeamSource: 'product-approvers',
     teamApi: async path => path.includes('/tech-approvers/') ? [accountUser('tech-lead')] : [accountUser('product-lead')],
     readApi: (path, options) => path === '/graphql' ? editors(path, options) : apis.readApi(path, options),
-    getApprovalScope: async () => ({ productFiles: ['apps/desktop/src/main.ts'], techFiles: ['apps/desktop/src/main.ts'] }),
+    getApprovalScope: async () => ({ productFiles: ['apps/web/src/main.ts'], techFiles: ['apps/web/src/main.ts'] }),
     write: () => {},
   })
   assert.equal((await run()).state, 'success')
@@ -1609,7 +1609,7 @@ test('explains why a delegate’s earlier review earns points but cannot satisfy
   const result = await runApprovalCheck({
     event: pullRequestEvent(), policySource, commentApi, readApi: delegationApi({ comments, reviews }),
     productApprovalTeamSource: 'product-approvers', teamApi: productTeamApi('product-lead'),
-    getApprovalScope: async () => ({ productFiles: ['apps/desktop/src/main.ts'] }),
+    getApprovalScope: async () => ({ productFiles: ['apps/web/src/main.ts'] }),
     write: line => output.push(line),
   })
   assert.equal(result.state, 'pending')
