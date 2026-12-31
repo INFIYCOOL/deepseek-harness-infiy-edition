@@ -190,6 +190,15 @@ const GENERIC_SKIPS: readonly GenericSkip[] = [
   { file: 'packages/experimental/inspector/tests/cordis-tree.host.spec.ts', upstream: ['cordis'] },
   { file: 'packages/experimental/inspector/tests/plugin.client.spec.ts', upstream: ['cordis'] },
   { file: 'scripts/gen-cordis-catalog.ts', upstream: ['cordis'] },
+  // Cordis keeps a published name and an upstream name as one module: these owners list both
+  // spellings, and rewriting either side of a pair would break the alias it records.
+  { file: 'packages/util/official-bundles/src/cordis-aliases.ts', upstream: RENAMES.map(rename => rename.upstream) },
+  { file: 'packages/util/official-bundles/tests/cordis-aliases.spec.ts', upstream: RENAMES.map(rename => rename.upstream), fixture: true },
+  { file: 'packages/boot/app-boot/tests/cordis-alias-resolution.spec.ts', upstream: RENAMES.map(rename => rename.upstream), fixture: true },
+  { file: 'packages/client/web/src/platform.ts', upstream: ['cordis'] },
+  { file: 'packages/client/web/src/seed.ts', upstream: ['cordis'] },
+  { file: 'packages/client/web/tests/seed.client.spec.ts', upstream: ['cordis'], fixture: true },
+  { file: 'packages/typert/generator/src/compiler/analyzer.ts', upstream: ['cordis'] },
   // The UI locale namespace and input-trigger source id are product keys.
   { file: 'packages/extensions/ui-cordis/src/client/CordisActionRow.tsx', upstream: ['cordis'] },
   { file: 'packages/extensions/ui-cordis/src/client/CordisDefineRow.tsx', upstream: ['cordis'] },
@@ -211,7 +220,6 @@ const POSTCONDITIONS: readonly PostCondition[] = [
   { file: 'vendor/hmr/package.json', text: '"name": "@deepseek-ai/cordis-plugin-hmr"', count: 1 },
   { file: 'scripts/cordis-walk.ts', text: '@deepseek-ai\\/cordis', count: 1 },
   { file: 'scripts/cordis-walk.ts', text: '!== \'@deepseek-ai/cordis\'', count: 1 },
-  { file: 'packages/typert/generator/src/compiler/analyzer.ts', text: '!== \'@deepseek-ai/cordis\'', count: 2 },
   { file: 'scripts/check-workspace-constraints.ts', text: '?.[\'@deepseek-ai/cordis\']', count: 2 },
   { file: 'packages/boot/app-boot/tsdown.config.ts', text: '[\'@deepseek-ai/cordis-plugin-include\']', count: 1 },
   { file: 'tsconfig.base.json', text: '"@deepseek-ai/cordis-plugin-loader": ["./vendor/loader/src"]', count: 1 },
