@@ -75,7 +75,8 @@ fn main() -> glib::ExitCode {
         };
         build_window(app, client, events, session.clone());
     });
-    application.run()
+    // GTK's own parser rejects the frontend flags parsed above.
+    application.run_with_args::<&str>(&[])
 }
 
 fn build_window(

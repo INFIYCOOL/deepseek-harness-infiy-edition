@@ -44,7 +44,7 @@ pub enum ParseOutcome {
 pub fn parse(arguments: impl Iterator<Item = String>) -> Result<ParseOutcome, String> {
     let mut dsh_home = std::env::var("DSH_HOME").ok();
     let mut dsh_bin = "dsh".to_string();
-    let mut dsh_args: Vec<String> = vec!["--profile".into(), "sdk".into()];
+    let mut dsh_args: Vec<String> = Vec::new();
     let mut cwd = None;
     let mut provider = "deepseek-official".to_string();
     let mut model = "deepseek-v4-flash".to_string();
@@ -80,6 +80,10 @@ pub fn parse(arguments: impl Iterator<Item = String>) -> Result<ParseOutcome, St
         }
     }
     let dsh_home = dsh_home.ok_or("set DSH_HOME or pass --dsh-home")?;
+    // `--dsh-arg` carries the runtime's own arguments, which may start with an
+    // interpreter script path; the profile flags belong after them.
+    dsh_args.push("--profile".into());
+    dsh_args.push("sdk".into());
     Ok(ParseOutcome::Run(Options {
         launch: LaunchConfig {
             program: dsh_bin,
@@ -129,7 +133,7 @@ mod tests {
             panic!("expected runnable options");
         };
         assert_eq!(options.launch.program, "node");
-        assert_eq!(options.launch.args, ["--profile", "sdk", "dsh.js"]);
+        assert_eq!(options.launch.args, ["dsh.js", "--profile", "sdk"]);
         assert_eq!(options.model, "deepseek-v4-pro");
         assert_eq!(options.launch.env[0].0, "DSH_HOME");
     }
